@@ -195,7 +195,7 @@ public class Main {
                 IO.println(playerNames[turnIndex]+ " is bidding!");
                 currentBids[turnIndex] = -1;
                 while (currentBids[turnIndex] == -1){
-                    currentBids[turnIndex] = getChoice("How many tricks do you think you'll win," + playerNames[turnIndex] + "?",0, i);
+                    currentBids[turnIndex] = getChoice("How many tricks do you think you'll win, " + playerNames[turnIndex] + "?",0, i);
                 }
                 totalBid += currentBids[turnIndex];
                 turnIndex = addAndLoop(turnIndex, playerCount);
@@ -284,8 +284,29 @@ public class Main {
         }
     }
 
+    //allows users to search for diffrent players and display's their stats
     private void viewStats() {
-        IO.println("view stats");
+        ArrayList<Player> playerChoices = loadPlayers();
+        while (true) {
+            String searchName = IO.readln("Enter the player's name you'd like to see the stats for\nor leave the field blank to view choices\nor enter BACK to go back\n");
+            if (searchName.equals("BACK")) {
+                return;
+            } else if (searchName.equals("")) {
+                IO.println("Player choices are:");
+                for (Player player : playerChoices) {
+                    IO.println(player.getName());
+                }
+            } else {
+                int spotInList = playerInFile(searchName);
+                if (spotInList != -1) {
+                    Player chosenPlayer = playerChoices.get(spotInList);
+                    IO.println(String.format("%s - Wins: %d - Losses: %d", chosenPlayer.getName(), chosenPlayer.getWins(),chosenPlayer.getLosses()));
+                } else {
+                    IO.println("Name: " + searchName + " not found in playerInfo file");
+                }
+            }
+        }
+
     }
 
 
