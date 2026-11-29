@@ -75,6 +75,24 @@ public class Main {
         return input;
     }
 
+    //returns a sorted array with players sorted by their score. Index 0 is first place
+    private Player[] sortPlayers(Player[] players) {
+        Player[] playersRanked = players.clone();
+        boolean sorted = false;
+        while (sorted == false) {
+            sorted = true;
+            for (int i = 0; i < players.length - 1; i += 1) {
+                if(playersRanked[i].compareTo(playersRanked[i+1]) < 0) {
+                    Player tmp = playersRanked[i+1];
+                    playersRanked[i + 1] = playersRanked[i];
+                    playersRanked[i] = tmp;
+                    sorted = false;
+                }
+            }
+        }
+        return playersRanked;
+    }
+
     //the main game loop
     private void playGame() {
         //get player count
@@ -159,7 +177,6 @@ public class Main {
         //figure out number of rounds
         final int roundCount = 60 / playerCount;
         //play rounds and track score
-        int[] scores = new int[playerCount];
         int dealerIndex = 0;
         String[] playerNames = new String[playerCount];
         for (int i = 0; i < playerCount; i += 1) {
@@ -194,7 +211,7 @@ public class Main {
                 IO.println(playerNames[turnIndex]+ " is scoring!");
                 int tricksWon = -1;
                 while (tricksWon == -1){
-                    tricksWon = getChoice("How many tricks did you win, " + playerNames[turnIndex] + "?",0, amountBid);
+                    tricksWon = getChoice("How many tricks did you win, " + playerNames[turnIndex] + "?",0, i);
                 }
                 int points = 0;
                 if (tricksWon == amountBid) {
@@ -202,17 +219,23 @@ public class Main {
                 } else {
                     points = -10 * Math.abs(tricksWon - amountBid);
                 }
-                scores[turnIndex] += points;
+                players[turnIndex].addScore(points);
                 turnIndex = addAndLoop(turnIndex, playerCount);
             }
             //report current score
             IO.println("The scores after Round " + i + ":");
             for(int j = 0; j < playerCount; j += 1) {
-                IO.println(playerNames[j] + " has " + scores[j] + " points.");
+                IO.println(playerNames[j] + " has " + players[j].getScore() + " points.");
             }
             dealerIndex = addAndLoop(dealerIndex, playerCount);
         }
-        //determine winner and update player stats
+        //determine winner
+        IO.println("----- Final Rankings -----");
+        Player[] playersRanked = sortPlayers(players);
+        for (int i = 0; i < playersRanked.length; i += 1) {
+            IO.println(String.format("%d.  %s - %d points",i+1,playersRanked[i].getName(), playersRanked[i].getScore()));
+        }
+        //update player info file
         IO.println("play game");
     }
 
