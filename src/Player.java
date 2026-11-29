@@ -31,6 +31,14 @@ public class Player implements Comparable<Player> {
         return this.name;
     }
 
+    public int getWins() {
+        return this.wins;
+    }
+
+    public int getLosses() {
+        return this.losses;
+    }
+
     public int getScore() {
         return this.score;
     }

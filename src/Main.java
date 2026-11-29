@@ -1,5 +1,6 @@
 import java.io.BufferedReader;
 import java.io.FileNotFoundException;
+import java.io.FileOutputStream;
 import java.io.PrintWriter;
 import java.util.ArrayList;
 import java.io.FileReader;
@@ -93,7 +94,7 @@ public class Main {
         return playersRanked;
     }
 
-    //the main game loop
+    //plays one full game of wizard
     private void playGame() {
         //get player count
         int playerCount = 0;
@@ -174,6 +175,8 @@ public class Main {
 
             }
         }
+
+
         //figure out number of rounds
         final int roundCount = 60 / playerCount;
         //play rounds and track score
@@ -192,7 +195,7 @@ public class Main {
                 IO.println(playerNames[turnIndex]+ " is bidding!");
                 currentBids[turnIndex] = -1;
                 while (currentBids[turnIndex] == -1){
-                    currentBids[turnIndex] = getChoice("How many tricks do you think you'll win?",0, i);
+                    currentBids[turnIndex] = getChoice("How many tricks do you think you'll win," + playerNames[turnIndex] + "?",0, i);
                 }
                 totalBid += currentBids[turnIndex];
                 turnIndex = addAndLoop(turnIndex, playerCount);
@@ -229,14 +232,56 @@ public class Main {
             }
             dealerIndex = addAndLoop(dealerIndex, playerCount);
         }
+
+
         //determine winner
         IO.println("----- Final Rankings -----");
         Player[] playersRanked = sortPlayers(players);
         for (int i = 0; i < playersRanked.length; i += 1) {
             IO.println(String.format("%d.  %s - %d points",i+1,playersRanked[i].getName(), playersRanked[i].getScore()));
         }
+
+
+        //update player stats
+        playersRanked[0].addWin();
+        for (int i = 1; i < playersRanked.length; i += 1) {
+            playersRanked[i].addLoss();
+        }
+        //read current and store current player info file
+        ArrayList<String> playerInfo = new ArrayList<String>();
+        try (BufferedReader br = new BufferedReader(new FileReader("../playerInfo.txt"))) {
+            String line = br.readLine();
+            while (line != null) {
+                playerInfo.add(line);
+                line = br.readLine();
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+        //update player info
+        for (int i = 0; i < playerCount; i += 1) {
+            Player currentPlayer = players[i];
+            String infoString = String.format("%s,%d,%d",currentPlayer.getName(),currentPlayer.getWins(),currentPlayer.getLosses());
+            int spotInFile = playerInFile(currentPlayer.getName());
+            if (spotInFile != -1) {
+                playerInfo.set(spotInFile, infoString);
+            } else {
+                playerInfo.add(infoString);
+            }
+        }
+        
+        
         //update player info file
-        IO.println("play game");
+        try (PrintWriter pw = new PrintWriter(new FileOutputStream("../playerInfo.txt"))) {
+            for (int i = 0; i < playerInfo.size(); i += 1) {
+                pw.print(playerInfo.get(i));
+                if (i + 1 != playerInfo.size()) {
+                    pw.println();
+                }
+            }
+        } catch (FileNotFoundException e) {
+            e.printStackTrace();
+        }
     }
 
     private void viewStats() {
@@ -247,14 +292,15 @@ public class Main {
     public void main() {
 
         IO.print("Welcome to Wizard Tracker!");
-        
-        int choice = 0;
-        while (choice == 0) {
-            choice = getChoice("Would you like to:\n1 - Start a game\n2 - View Player Stats\n3 - Exit",1, 3);
+        while (true) {
+            int choice = getChoice("Would you like to:\n1 - Start a new game\n2 - View Player Stats\n3 - Exit",1, 3);
             switch (choice) {
                 case 1 -> playGame();
                 case 2 -> viewStats();
-                case 3 -> IO.println("Thanks for using Wizard Tracker!");
+                case 3 -> {
+                    IO.println("Thanks for using Wizard Tracker!");
+                    return;
+                }
             }
         }
     }
