@@ -8,18 +8,18 @@ import java.io.IOException;
 public class Main {
 
     //prompts the user for a numerical choice and returns it
-    private int getChoice(String message, int max) {
-        int choice = 0;
-            while (choice == 0) {
+    private int getChoice(String message, int min, int max) {
+        int choice = -1;
+            while (choice == -1) {
                 try {
                     choice = Integer.parseInt(IO.readln(message+"\n"));
                 } catch (NumberFormatException e) {
                     IO.println("Enter a valid number");
                 }
-            }
-            if (choice > max || choice < 1) {
+                if (choice > max || choice < min) {
                 IO.println("Enter a valid option");
-                choice = 0;
+                choice = -1;
+                }
             }
         return choice;
     }
@@ -66,6 +66,15 @@ public class Main {
         return false;
     }
 
+    //add 1 to the input and if it exeeds the max, loop it back to 0. Returns the new value
+    private int addAndLoop(int input, int max) {
+        input += 1;
+        if (input >= max) {
+            return 0;
+        }
+        return input;
+    }
+
     //the main game loop
     private void playGame() {
         //get player count
@@ -84,7 +93,7 @@ public class Main {
         //add players, either from file or completly new
         Player[] players = new Player[playerCount];
         for (int i = 0; i < playerCount; i += 1) {        
-            int choice = getChoice("Would you like to:\n1 - Create a new player\n2 - Load an exsisting player", 2);
+            int choice = getChoice("Would you like to:\n1 - Create a new player\n2 - Load an exsisting player",1, 2);
             switch (choice) {
                 //create a player
                 case 1 -> {
@@ -148,7 +157,61 @@ public class Main {
             }
         }
         //figure out number of rounds
+        final int roundCount = 60 / playerCount;
         //play rounds and track score
+        int[] scores = new int[playerCount];
+        int dealerIndex = 0;
+        String[] playerNames = new String[playerCount];
+        for (int i = 0; i < playerCount; i += 1) {
+            playerNames[i] = players[i].getName();
+        }
+        for (int i = 1; i <= roundCount; i += 1) {
+            int[] currentBids = new int[playerCount];
+            IO.println("----- Round " + i + " Start! -----\n" + playerNames[dealerIndex] + " is the dealer.");
+            int turnIndex = addAndLoop(dealerIndex, playerCount);
+            //bidding phase
+            int totalBid = 0;
+            for (int j = 0; j < playerCount; j += 1) {
+                IO.println(playerNames[turnIndex]+ " is bidding!");
+                currentBids[turnIndex] = -1;
+                while (currentBids[turnIndex] == -1){
+                    currentBids[turnIndex] = getChoice("How many tricks do you think you'll win?",0, i);
+                }
+                totalBid += currentBids[turnIndex];
+                turnIndex = addAndLoop(turnIndex, playerCount);
+            }
+            //give the players a message based on how much they bid compared to the maximum amount they could have bid
+            if (i == totalBid) {
+                IO.println("You bid the exact ammount");
+            } else if (totalBid < i) {
+                IO.println("You are playing " + (i - totalBid) + " bid(s) under. Play carefully!");
+            } else if (totalBid > i) {
+                IO.println("You are playing " + (totalBid - i) + " bid(s) over. That's a lot of confidence!");
+            }
+            //scoring phase
+            for (int j = 0; j < playerCount; j += 1) {
+                int amountBid = currentBids[turnIndex];
+                IO.println(playerNames[turnIndex]+ " is scoring!");
+                int tricksWon = -1;
+                while (tricksWon == -1){
+                    tricksWon = getChoice("How many tricks did you win, " + playerNames[turnIndex] + "?",0, amountBid);
+                }
+                int points = 0;
+                if (tricksWon == amountBid) {
+                    points = 20 + (10 * tricksWon);
+                } else {
+                    points = -10 * Math.abs(tricksWon - amountBid);
+                }
+                scores[turnIndex] += points;
+                turnIndex = addAndLoop(turnIndex, playerCount);
+            }
+            //report current score
+            IO.println("The scores after Round " + i + ":");
+            for(int j = 0; j < playerCount; j += 1) {
+                IO.println(playerNames[j] + " has " + scores[j] + " points.");
+            }
+            dealerIndex = addAndLoop(dealerIndex, playerCount);
+        }
         //determine winner and update player stats
         IO.println("play game");
     }
@@ -164,7 +227,7 @@ public class Main {
         
         int choice = 0;
         while (choice == 0) {
-            choice = getChoice("Would you like to:\n1 - Start a game\n2 - View Player Stats\n3 - Exit", 3);
+            choice = getChoice("Would you like to:\n1 - Start a game\n2 - View Player Stats\n3 - Exit",1, 3);
             switch (choice) {
                 case 1 -> playGame();
                 case 2 -> viewStats();
