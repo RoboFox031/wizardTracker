@@ -58,7 +58,7 @@ public class Main {
     }
 
     //checks if a player in the array shares a name with the input name
-    private boolean playerAlreadyAdded(Player[] addedPlayers, String name) {
+    private boolean playerAlreadyAdded(ArrayList<Player> addedPlayers, String name) {
         for (Player player : addedPlayers) {
             if (player != null && player.getName().equals(name)) {
                 return true;
@@ -77,12 +77,15 @@ public class Main {
     }
 
     //returns a sorted array with players sorted by their score. Index 0 is first place
-    private Player[] sortPlayers(Player[] players) {
-        Player[] playersRanked = players.clone();
+    private Player[] sortPlayers(ArrayList<Player> players) {
+        Player[] playersRanked = new Player[players.size()];
+        for (int i = 0; i < players.size(); i += 1) {
+            playersRanked[i] = players.get(i);
+        }
         boolean sorted = false;
         while (sorted == false) {
             sorted = true;
-            for (int i = 0; i < players.length - 1; i += 1) {
+            for (int i = 0; i < players.size() - 1; i += 1) {
                 if(playersRanked[i].compareTo(playersRanked[i+1]) < 0) {
                     Player tmp = playersRanked[i+1];
                     playersRanked[i + 1] = playersRanked[i];
@@ -92,6 +95,63 @@ public class Main {
             }
         }
         return playersRanked;
+    }
+
+    //prompts the player everything needed to add one player to the game, returns the player to be added
+    private Player addPlayers(ArrayList<Player> currentPlayers) {
+        while (true) {       
+            int choice = getChoice("Would you like to:\n1 - Create a new player\n2 - Load an exsisting player",1, 2);
+            switch (choice) {
+                //create a player
+                case 1 -> {
+                    String name = "";                        
+                    while (name.equals("")) {
+                        name = IO.readln("Enter the player's name or BACK to go back\n");
+                        if (name.equals("") || name == null || name.equals("null")) {
+                            IO.println("Enter a valid name");
+                            name = "";
+                        } else if (playerInFile(name) != -1) {
+                            IO.println("A player with that name is present in the playerInfo file");
+                            name = "";
+                        } else if (playerAlreadyAdded(currentPlayers, name)) {
+                            IO.println("A player with that name has already been added to the game");
+                            name = "";
+                        }
+                    }
+                    if (name.equals("BACK")) {
+                        break;
+                    }
+                    return new Player(name);
+                }
+                //load player from file
+                case 2 -> {
+                    ArrayList<Player> playerChoices = loadPlayers();
+                    while (true) {
+                        String searchName = IO.readln("Enter the player's name\nor leave the field blank to view choices\nor enter BACK to go back\n");
+                        if (searchName.equals("BACK")) {
+                            break;
+                        } else if (searchName.equals("")) {
+                            IO.println("Player choices are:");
+                            for (Player player : playerChoices) {
+                                IO.println(player.getName());
+                            }
+                        } else {
+                            int spotInList = playerInFile(searchName);
+                            if (playerAlreadyAdded(currentPlayers, searchName)) {
+                                IO.println("A player with that name has already been added to the game");
+                                searchName = "";
+                            } else if (spotInList != -1) {
+                                return playerChoices.get(spotInList);
+                            } else {
+                                IO.println("Name: " + searchName + " not found in playerInfo file");
+                            }
+                        }
+                    }
+                }
+
+            }
+        }
+        
     }
 
     //plays one full game of wizard
@@ -110,92 +170,32 @@ public class Main {
             }
         }
         //add players, either from file or completly new
-        Player[] players = new Player[playerCount];
-        for (int i = 0; i < playerCount; i += 1) {        
-            int choice = getChoice("Would you like to:\n1 - Create a new player\n2 - Load an exsisting player",1, 2);
-            switch (choice) {
-                //create a player
-                case 1 -> {
-                    String name = "";                        
-                    while (name.equals("")) {
-                        name = IO.readln("Enter the player's name or BACK to go back\n");
-                        if (name.equals("") || name == null || name.equals("null")) {
-                            IO.println("Enter a valid name");
-                            name = "";
-                        } else if (playerInFile(name) != -1) {
-                            IO.println("A player with that name is present in the playerInfo file");
-                            name = "";
-                        } else if (playerAlreadyAdded(players, name)) {
-                            IO.println("A player with that name has already been added to the game");
-                            name = "";
-                        }
-                    }
-                    if (name.equals("BACK")) {
-                        //effectivly nullfies this run of the for loop
-                        i -= 1;
-                        continue;
-                    }
-                    players[i] = new Player(name);
-                    IO.println("Player" + (i + 1) + " has be added sucessfully as " + name);
-                }
-                //load player from file
-                case 2 -> {
-                    ArrayList<Player> playerChoices = loadPlayers();
-                    boolean playerChosen = false;
-                    while (playerChosen == false) {
-                        String searchName = IO.readln("Enter the player's name\nor leave the field blank to view choices\nor enter BACK to go back\n");
-                        if (searchName.equals("BACK")) {
-                            playerChosen = true;
-                        } else if (searchName.equals("")) {
-                            IO.println("Player choices are:");
-                            for (Player player : playerChoices) {
-                                IO.println(player.getName());
-                            }
-                        } else {
-                            int spotInList = playerInFile(searchName);
-                            if (playerAlreadyAdded(players, searchName)) {
-                                IO.println("A player with that name has already been added to the game");
-                                searchName = "";
-                            } else if (spotInList != -1) {
-                                players[i] = playerChoices.get(spotInList);
-                                IO.println("Player" + (i + 1) + " has be added sucessfully as " + searchName);
-                                playerChosen = true;
-                            } else {
-                                IO.println("Name: " + searchName + " not found in playerInfo file");
-                            }
-                        }
-                    }
-                    //this only runs if the user goes back
-                    if (players[i] == null) {
-                        //effectivly nullfies this run of the for loop
-                        i -= 1;
-                        continue;
-                    }
-                }
-
-            }
+        ArrayList<Player> players = new ArrayList<Player>();
+        for (int i = 0; i < playerCount; i += 1) { 
+            players.add(addPlayers(players));
+            IO.println("Player" + (i + 1) + " has be added sucessfully as " + players.get(i).getName());
         }
 
 
         //figure out number of rounds
-        final int roundCount = 60 / playerCount;
+        int roundCount = 60 / playerCount;
         //play rounds and track score
         int dealerIndex = 0;
-        String[] playerNames = new String[playerCount];
+        ArrayList<String> playerNames = new ArrayList<String>();
         for (int i = 0; i < playerCount; i += 1) {
-            playerNames[i] = players[i].getName();
+            playerNames.add(players.get(i).getName());
         }
         for (int i = 1; i <= roundCount; i += 1) {
             int[] currentBids = new int[playerCount];
-            IO.println("----- Round " + i + " Start! -----\n" + playerNames[dealerIndex] + " is the dealer.");
+            IO.println("----- Round " + i + " Start! -----\n" + playerNames.get(dealerIndex) + " is the dealer.");
             int turnIndex = addAndLoop(dealerIndex, playerCount);
             //bidding phase
             int totalBid = 0;
             for (int j = 0; j < playerCount; j += 1) {
-                IO.println(playerNames[turnIndex]+ " is bidding!");
+                IO.println(playerNames.get(turnIndex) + " is bidding!");
                 currentBids[turnIndex] = -1;
                 while (currentBids[turnIndex] == -1){
-                    currentBids[turnIndex] = getChoice("How many tricks do you think you'll win, " + playerNames[turnIndex] + "?",0, i);
+                    currentBids[turnIndex] = getChoice("How many tricks do you think you'll win, " + playerNames.get(turnIndex) + "?",0, i);
                 }
                 totalBid += currentBids[turnIndex];
                 turnIndex = addAndLoop(turnIndex, playerCount);
@@ -211,10 +211,10 @@ public class Main {
             //scoring phase
             for (int j = 0; j < playerCount; j += 1) {
                 int amountBid = currentBids[turnIndex];
-                IO.println(playerNames[turnIndex]+ " is scoring!");
+                IO.println(playerNames.get(turnIndex) + " is scoring!");
                 int tricksWon = -1;
                 while (tricksWon == -1){
-                    tricksWon = getChoice("How many tricks did you win, " + playerNames[turnIndex] + "?",0, i);
+                    tricksWon = getChoice("How many tricks did you win, " + playerNames.get(turnIndex) + "?",0, i);
                 }
                 int points = 0;
                 if (tricksWon == amountBid) {
@@ -222,15 +222,96 @@ public class Main {
                 } else {
                     points = -10 * Math.abs(tricksWon - amountBid);
                 }
-                players[turnIndex].addScore(points);
+                players.get(turnIndex).addScore(points);
                 turnIndex = addAndLoop(turnIndex, playerCount);
             }
             //report current score
             IO.println("The scores after Round " + i + ":");
             for(int j = 0; j < playerCount; j += 1) {
-                IO.println(playerNames[j] + " has " + players[j].getScore() + " points.");
+                IO.println("- " + playerNames.get(j) + " has " + players.get(j).getScore() + " points.");
             }
             dealerIndex = addAndLoop(dealerIndex, playerCount);
+            if (i + 1 <= roundCount){
+                boolean validChoice = false;
+                while (validChoice == false) {
+                    int choice = getChoice("Would you like to:\n1 - Start next round\n2 - Add player\n3 - Remove player", 1, 3);
+                    switch (choice) {
+                        case 1 -> {
+                            validChoice = true;
+                            break;
+                        }
+                        //add player
+                        case 2 -> {
+                            //make sure there's enough cards to add a new player
+                            if ((i + 1) * (playerCount + 1) > 60) {
+                                IO.println("There's not enough cards to add a new player");
+                                break;
+                            }
+                            //add the player
+                            int newPlayerIndex = -1;
+                            while (newPlayerIndex == -1){
+                                String nextPlayer = IO.readln("Who will go after the new player?\n");
+                                newPlayerIndex = playerNames.indexOf(nextPlayer);
+                                if (newPlayerIndex == -1) {
+                                    IO.println("Enter a valid player name");
+                                }
+                            }
+                            players.add(newPlayerIndex,addPlayers(players));
+                            playerNames.add(newPlayerIndex,players.get(newPlayerIndex).getName());
+                            playerCount += 1;
+                            roundCount = 60 / playerCount;
+                            IO.println("Player" + (newPlayerIndex + 1) + " has be added sucessfully as " + players.get(newPlayerIndex).getName());
+                            //set starting points
+                            int startPts;
+                            while (true) {
+                                String startingPtsString = IO.readln("How many points should " + playerNames.get(newPlayerIndex) + " start with? Leave blank for " + playerNames.get(newPlayerIndex) + " to start with the average\n");
+                                if (startingPtsString.equals("")) {
+                                    int totalPts = 0;
+                                    for (Player player : players) {
+                                        totalPts += player.getScore();
+                                    }
+                                    //rounds to the down to multiple of 10
+                                    startPts = 10 * (totalPts/((playerCount - 1) * 10));
+                                    break;
+                                } else {
+                                    try {
+                                        startPts = Integer.parseInt(startingPtsString);
+                                        if (startPts < 0) {
+                                            IO.println("Enter a postive number");
+                                        } else {
+                                            break;
+                                        }
+                                    } catch (NumberFormatException e) {
+                                        IO.println("Enter a number");
+                                    }
+                                }
+                            }
+                            players.get(newPlayerIndex).setScore(startPts);
+                            IO.println(String.format("%s will start with %d points", players.get(newPlayerIndex).getName(), startPts));
+                        }
+                        //remove player
+                        case 3 -> {
+                            String nameToRemove = IO.readln("Who do you want to remove? Leave blank to cancel\n");
+                            if (nameToRemove.equals("")) {
+                                break;
+                            }
+                            int removePlayerIndex = playerNames.indexOf(nameToRemove);
+                            if (removePlayerIndex == -1) {
+                                IO.println("Enter a valid player name");
+                            } else {
+                                String removedName = playerNames.get(removePlayerIndex);
+                                players.remove(removePlayerIndex);
+                                playerNames.remove(removePlayerIndex);
+                                playerCount -= 1;
+                                roundCount = 60 / playerCount;
+                                IO.println(removedName + " has been removed from the game");
+                            }
+
+                            
+                        }
+                    }
+                }
+            }
         }
 
 
@@ -260,7 +341,7 @@ public class Main {
         }
         //update player info
         for (int i = 0; i < playerCount; i += 1) {
-            Player currentPlayer = players[i];
+            Player currentPlayer = players.get(i);
             String infoString = String.format("%s,%d,%d",currentPlayer.getName(),currentPlayer.getWins(),currentPlayer.getLosses());
             int playerIndex = playerInFile(currentPlayer.getName());
             if (playerIndex != -1) {

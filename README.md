@@ -35,7 +35,7 @@ The only other thing you need to do it install the project is to clone the GitHu
 - [x] Stores player data in a file
 - [x] Determines who won the game
 - [x] Allows for player stats to be viewed
-- [ ] Supports players leaving/joining mid game
+- [x] Supports players leaving/joining mid game
 - [ ] Has a GUI
 
 ## Demo:
