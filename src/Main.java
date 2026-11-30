@@ -262,9 +262,9 @@ public class Main {
         for (int i = 0; i < playerCount; i += 1) {
             Player currentPlayer = players[i];
             String infoString = String.format("%s,%d,%d",currentPlayer.getName(),currentPlayer.getWins(),currentPlayer.getLosses());
-            int spotInFile = playerInFile(currentPlayer.getName());
-            if (spotInFile != -1) {
-                playerInfo.set(spotInFile, infoString);
+            int playerIndex = playerInFile(currentPlayer.getName());
+            if (playerIndex != -1) {
+                playerInfo.set(playerIndex, infoString);
             } else {
                 playerInfo.add(infoString);
             }
