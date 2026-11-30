@@ -1,5 +1,5 @@
 # Wizard Tracker
-A eaiser, autmoated way to track your score while playing the card game, Wizard.
+An easier, automated way to track your score while playing the card game, Wizard.
 
 ## The Problem:
 While playing the card game Wizard, calculating and keeping score is a complicated task that slows down play and unnecessarily burdens the players.
@@ -7,7 +7,7 @@ While playing the card game Wizard, calculating and keeping score is a complicat
 ## How it Works:
 - The user starts a game, with players being either loaded from the playerInfo file, or being created.
 - The program keeps track of each player's bids for that round and their overall score.
-- Once the game has conculded, the program anounces a winner, and updates the playerInfo file with player statistics.
+- Once the game has concluded, the program announces a winner, and updates the playerInfo file with player statistics.
 
 ![System flowchart](CS193FinalSysDiagram.drawio.png)
 
@@ -19,10 +19,10 @@ While playing the card game Wizard, calculating and keeping score is a complicat
     - Array List
 - Data Storage : .txt file
 
-## Instalation Instructions:
+## Installation Instructions:
 Java 25 or newer is needed to run this project. Java can be downloaded [here](https://www.oracle.com/java/technologies/downloads/).
 
-The only other thing you need to do it install the project is to clone the GitHub reposoitory.
+The only other thing you need to do to install the project is to clone the GitHub repository.
 
 ## Running Instructions:
 1. Using terminal to navigate to project folder
@@ -39,3 +39,4 @@ The only other thing you need to do it install the project is to clone the GitHu
 - [ ] Has a GUI
 
 ## Demo:
+
