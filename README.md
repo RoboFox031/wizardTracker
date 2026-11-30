@@ -9,7 +9,7 @@ While playing the card game Wizard, calculating and keeping score is a complicat
 - The program keeps track of each player's bids for that round and their overall score.
 - Once the game has conculded, the program anounces a winner, and updates the playerInfo file with player statistics.
 
-![System flowchart](CS193FinalSysDiagram.drawio.png)
+![System flowchart](CS193FinalSysDiagram.png)
 
 ## Tech Stack: 
 - Language : Java
