@@ -23,9 +23,15 @@ public class Player implements Comparable<Player> {
     public void addLoss() {
         this.losses += 1;
     }
+
+    public void setScore(int score) {
+        this.score = score;
+    }
+
     public void addScore(int points) {
         this.score += points;
     }
+
 
     public String getName() {
         return this.name;
