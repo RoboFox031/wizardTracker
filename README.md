@@ -39,3 +39,5 @@ The only other thing you need to do it install the project is to clone the GitHu
 - [ ] Has a GUI
 
 ## Demo:
+[Demo video link](https://www.youtube.com/watch?v=iokcUIaj02w)
+
